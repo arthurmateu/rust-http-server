@@ -24,13 +24,22 @@ fn handle_connection(mut stream: TcpStream) {
     let buf_reader = BufReader::new(&stream);
     let request_line = buf_reader.lines().next().unwrap().unwrap();
 
-    stream
-        .write_all(
-            match request_line.as_str() {
-                "GET / HTTP/1.1" => "HTTP/1.1 200 OK\r\n\r\n",
-                _ => "HTTP/1.1 404 Not Found\r\n\r\n",
-            }
-            .as_bytes(),
+    let response = if request_line.as_str() == "GET / HTTP/1.1" {
+        "HTTP/1.1 200 OK\r\n\r\n".to_string()
+    } else if request_line.as_str().starts_with("GET /echo/") {
+        let message = request_line.strip_prefix("GET /echo/").unwrap();
+        let (message, _) = message.split_at(message.find(char::is_whitespace).unwrap());
+
+        format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {}\r\n{}",
+            message.len(),
+            message
         )
+    } else {
+        "HTTP/1.1 404 Not Found\r\n\r\n".to_string()
+    };
+
+    stream
+        .write_all(response.as_bytes())
         .expect("Failed to write to buffer");
 }

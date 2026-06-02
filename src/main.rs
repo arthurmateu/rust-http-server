@@ -31,7 +31,7 @@ fn handle_connection(mut stream: TcpStream) {
         let (message, _) = message.split_at(message.find(char::is_whitespace).unwrap());
 
         format!(
-            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {}\r\n{}",
+            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {}\r\n{}\r\n",
             message.len(),
             message
         )

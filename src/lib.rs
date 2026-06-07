@@ -1,0 +1,65 @@
+use std::{
+    collections::HashMap,
+    io::{BufReader, prelude::*},
+    net::TcpStream,
+};
+
+pub struct Request {
+    line: String,
+    headers: HashMap<String, String>,
+    _body: Option<String>,
+}
+
+pub fn get_request(stream: &TcpStream) -> Request {
+    let mut buf_reader = BufReader::new(stream).lines();
+
+    let line = buf_reader.next().unwrap().unwrap();
+
+    let tmp_headers: Vec<Result<String, std::io::Error>> = buf_reader
+        .take_while(|l| !l.as_ref().unwrap().is_empty())
+        .collect();
+
+    let mut headers: HashMap<String, String> = HashMap::new();
+
+    for line in tmp_headers {
+        let tmp = line.unwrap();
+        let kv: Vec<&str> = tmp.split(": ").collect();
+        headers.insert(kv[0].to_string(), kv[1].to_string());
+    }
+
+    Request {
+        line: line,
+        headers: headers,
+        _body: None,
+    }
+}
+
+pub fn get_response(request: Request) -> String {
+    if request.line == "GET / HTTP/1.1" {
+        return "HTTP/1.1 200 OK\r\n\r\n".to_string();
+    }
+
+    if request.line.as_str().starts_with("GET /echo/") {
+        let tmp_message = request.line.strip_prefix("GET /echo/").unwrap();
+        let (message, _) = tmp_message.split_at(tmp_message.find(char::is_whitespace).unwrap());
+
+        return format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {}\r\n\r\n{}",
+            message.len(),
+            message
+        );
+    }
+
+    if request.line.as_str().starts_with("GET /user-agent") {
+        let message = request.headers.get("User-Agent").unwrap();
+        println!("Hit! {}", message);
+
+        return format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {}\r\n\r\n{}",
+            message.len(),
+            message
+        );
+    }
+
+    "HTTP/1.1 404 Not Found\r\n\r\n".to_string()
+}

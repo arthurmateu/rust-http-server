@@ -1,4 +1,4 @@
-mod lib;
+use codecrafters_http_server::{get_request, get_response};
 use std::{
     io::prelude::*,
     net::{TcpListener, TcpStream},
@@ -21,8 +21,8 @@ fn main() {
 }
 
 fn handle_connection(mut stream: TcpStream) {
-    let request = lib::get_request(&stream);
-    let response = lib::get_response(request);
+    let request = get_request(&stream);
+    let response = get_response(request);
 
     stream
         .write_all(response.as_bytes())

@@ -68,17 +68,13 @@ pub fn get_response(request: Request) -> String {
     }
 
     if request.get_endpoint("GET /files/") {
-        println!("hit");
         let file_path = request.line.strip_prefix("GET /files/").unwrap();
         let (file_path, _) = file_path.split_at(file_path.find(char::is_whitespace).unwrap());
 
         let absolute_file_path =
             format!("{}{}", env::args().collect::<Vec<String>>()[2], file_path);
-        println!("{:?}", absolute_file_path);
 
         if let Ok(message) = fs::read_to_string(absolute_file_path) {
-            println!("{}", message);
-
             return format!(
                 "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {}\r\n\r\n{}",
                 message.len(),

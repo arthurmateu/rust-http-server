@@ -2,6 +2,7 @@ use codecrafters_http_server::{get_request, get_response};
 use std::{
     io::prelude::*,
     net::{TcpListener, TcpStream},
+    thread,
 };
 
 fn main() {
@@ -11,7 +12,9 @@ fn main() {
         match stream {
             Ok(stream) => {
                 println!("accepted new connection");
-                handle_connection(stream);
+                thread::spawn(|| {
+                    handle_connection(stream);
+                });
             }
             Err(e) => {
                 println!("error: {}", e);

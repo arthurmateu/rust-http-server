@@ -52,7 +52,6 @@ pub fn get_response(request: Request) -> String {
 
     if request.line.as_str().starts_with("GET /user-agent") {
         let message = request.headers.get("User-Agent").unwrap();
-        println!("Hit! {}", message);
 
         return format!(
             "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {}\r\n\r\n{}",

@@ -35,7 +35,7 @@ pub fn get_request(stream: &TcpStream) -> Request {
 }
 
 fn get_line(buf_reader: &mut BufReader<&TcpStream>) -> Endpoint {
-    let line = buf_reader.lines().next().unwrap().unwrap();
+    let line = buf_reader.lines().next().expect("no request line").unwrap();
 
     if line == "GET / HTTP/1.1" {
         Endpoint::Root

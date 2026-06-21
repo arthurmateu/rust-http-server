@@ -27,12 +27,15 @@ fn main() {
 }
 
 fn handle_connection(mut stream: TcpStream) {
-    loop {
+    let mut keep_alive = true;
+
+    while keep_alive {
         let request = get_request(&stream);
         let response = get_response(request);
+        keep_alive = response.connection_status;
 
         stream
-            .write_all(&response)
+            .write_all(&response.body)
             .expect("Failed to write to buffer");
     }
 }

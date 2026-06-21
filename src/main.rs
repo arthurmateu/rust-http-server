@@ -31,6 +31,6 @@ fn handle_connection(mut stream: TcpStream) {
     let response = get_response(request);
 
     stream
-        .write_all(response.as_bytes())
+        .write_all(&response)
         .expect("Failed to write to buffer");
 }

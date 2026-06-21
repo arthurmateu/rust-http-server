@@ -17,7 +17,7 @@ pub enum Endpoint {
     UserAgent,
     GetFiles(String),
     PostFiles(String),
-    Failed,
+    NotFound,
 }
 
 pub fn get_request(stream: &TcpStream) -> Request {
@@ -60,7 +60,7 @@ fn get_line(buf_reader: &mut BufReader<&TcpStream>) -> Endpoint {
 
         Endpoint::PostFiles(absolute_file_path)
     } else {
-        Endpoint::Failed
+        Endpoint::NotFound
     }
 }
 

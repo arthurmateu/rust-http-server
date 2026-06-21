@@ -1,7 +1,8 @@
 use crate::request::{Endpoint, Request};
-use std::{collections::HashMap, fs};
+use flate2::{Compression, write::GzEncoder};
+use std::{collections::HashMap, fs, io::Write};
 
-pub fn get_response(request: Request) -> String {
+pub fn get_response(request: Request) -> Vec<u8> {
     match request.endpoint {
         Endpoint::Root => get_response_body("200 OK", &request.headers, None, None),
         Endpoint::Echo(message) => get_response_body(
@@ -44,7 +45,7 @@ pub fn get_response(request: Request) -> String {
             }
             get_response_body("404 Not Found", &request.headers, None, None)
         }
-        Endpoint::Failed => get_response_body("404 Not Found", &request.headers, None, None),
+        Endpoint::NotFound => get_response_body("404 Not Found", &request.headers, None, None),
     }
 }
 
@@ -53,30 +54,41 @@ fn get_response_body(
     headers: &HashMap<String, String>,
     body: Option<String>,
     content_type: Option<&str>,
-) -> String {
-    let mut response_body: Vec<String> = Vec::new();
-    let response_line = format!("HTTP/1.1 {}", status);
+) -> Vec<u8> {
+    let mut response_body = Vec::new();
+    let response_line = format!("HTTP/1.1 {}\r\n", status);
 
-    response_body.push(response_line);
+    response_body.extend_from_slice(response_line.as_bytes());
 
     if let Some(body) = body {
+        let mut body = body.as_bytes().to_vec();
+
         if headers.contains_key("Accept-Encoding") {
             for encoding in headers["Accept-Encoding"].split(", ") {
                 if encoding == "gzip" {
-                    let content_encoding_header = String::from("Content-Encoding: gzip");
-                    response_body.push(content_encoding_header);
+                    let content_encoding_header = "Content-Encoding: gzip\r\n";
+                    response_body.extend_from_slice(content_encoding_header.as_bytes());
+
+                    let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
+                    encoder.write_all(&body).unwrap();
+                    body = encoder.finish().unwrap();
+
                     break;
                 }
             }
         }
 
-        let content_type_header = format!("Content-Type: {}", content_type.unwrap_or("text/plain"));
+        let content_type_header =
+            format!("Content-Type: {}\r\n", content_type.unwrap_or("text/plain"));
 
-        let content_length_header: String = format!("Content-Length: {}\r\n", body.len());
+        let content_length_header: String = format!("Content-Length: {}\r\n\r\n", body.len());
 
-        response_body.extend_from_slice(&[content_type_header, content_length_header, body]);
+        response_body.extend_from_slice(content_type_header.as_bytes());
+        response_body.extend_from_slice(content_length_header.as_bytes());
+        response_body.extend_from_slice(&body);
     } else {
-        response_body.push(String::from("\r\n\r\n"));
+        response_body.extend_from_slice("\r\n".as_bytes());
     }
-    response_body.join("\r\n")
+
+    response_body
 }

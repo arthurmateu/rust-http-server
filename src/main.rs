@@ -1,13 +1,12 @@
-use codecrafters_http_server::{get_request, get_response};
+mod request;
+mod response;
+
+use crate::{request::get_request, response::get_response};
 use std::{
     io::prelude::*,
     net::{TcpListener, TcpStream},
     thread,
 };
-
-// Take one argument (called --directory) which directs to a file
-// on the get_response, if it exists, just print that file
-// otherwise, 404
 
 fn main() {
     let listener = TcpListener::bind("127.0.0.1:4221").unwrap();

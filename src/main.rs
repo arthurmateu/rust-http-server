@@ -27,10 +27,12 @@ fn main() {
 }
 
 fn handle_connection(mut stream: TcpStream) {
-    let request = get_request(&stream);
-    let response = get_response(request);
+    loop {
+        let request = get_request(&stream);
+        let response = get_response(request);
 
-    stream
-        .write_all(&response)
-        .expect("Failed to write to buffer");
+        stream
+            .write_all(&response)
+            .expect("Failed to write to buffer");
+    }
 }

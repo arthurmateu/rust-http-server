@@ -60,9 +60,14 @@ fn get_response_body(
     response_body.push(response_line);
 
     if let Some(body) = body {
-        if headers.contains_key("Accept-Encoding") && headers["Accept-Encoding"] == "gzip" {
-            let content_encoding_header = String::from("Content-Encoding: gzip");
-            response_body.push(content_encoding_header);
+        if headers.contains_key("Accept-Encoding") {
+            for encoding in headers["Accept-Encoding"].split(", ") {
+                if encoding == "gzip" {
+                    let content_encoding_header = String::from("Content-Encoding: gzip");
+                    response_body.push(content_encoding_header);
+                    break;
+                }
+            }
         }
 
         let content_type_header = format!("Content-Type: {}", content_type.unwrap_or("text/plain"));

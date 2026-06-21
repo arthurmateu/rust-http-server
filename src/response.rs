@@ -73,8 +73,5 @@ fn get_response_body(
     } else {
         response_body.push(String::from("\r\n\r\n"));
     }
-
-    println!("{:?}", response_body);
-    println!("{}", response_body.join("\r\n"));
     response_body.join("\r\n")
 }
